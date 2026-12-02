@@ -1,4 +1,4 @@
-"""엔키AX(134580) 공개 지표 일일 스냅샷: 탑툰챗 공개 트래커·캐릭터 상세(썸네일·좋아요)·앱스토어·주가.
+"""엔키AX(134580) 공개 지표 일일 스냅샷: 탑툰 랭킹 Top100(주간·월간·연간, 로그인 없이 공개)·탑툰챗 공개 트래커·캐릭터 상세·앱스토어·주가.
 요청은 엔드포인트당 하루 1회, 요청 사이 1.5초 간격."""
 import json, os, re, sqlite3, time, urllib.request, datetime as dt
 BASE = os.path.dirname(os.path.abspath(__file__)); DB = os.path.join(BASE, 'tracker.db')
@@ -17,7 +17,8 @@ def db():
     c = sqlite3.connect(DB)
     c.executescript('''
     create table if not exists appstore(ts text,country text,track_id int,name text,rating_count int,rating real,version text);
-    create table if not exists runs(ts text,source text,ok int,note text);''')
+    create table if not exists runs(ts text,source text,ok int,note text);
+    create table if not exists ranking(ts text,tab text,rank int,idx text,cid text,title text,views int,views_txt text,paid int,complete int);''')
     return c
 
 
@@ -63,6 +64,25 @@ def main():
             except Exception as e: cache[i] = dict(img=None, err=repr(e)[:80])
         json.dump(cache, open(f, 'w'), ensure_ascii=False); return f'{len(todo)} new / {len(cache)}'
 
+    def views_num(t):
+        t = (t or '').replace(',', '').strip()
+        m = re.match(r'([\d.]+)\s*(억|만)?', t)
+        if not m: return None
+        return int(round(float(m.group(1)) * {'억': 1e8, '만': 1e4, None: 1}[m.group(2)]))
+
+    def ranking():
+        n = 0
+        for k, tab in (('1', 'weekly'), ('2', 'monthly'), ('3', 'yearly')):
+            t = get(f'https://toptoon.com/ranking/getRankingHtml/{k}', {'Referer': 'https://toptoon.com/ranking', 'X-Requested-With': 'XMLHttpRequest'}, raw=True)
+            open(os.path.join(rawdir, f'toptoon_rank_{tab}.html'), 'w', encoding='utf-8').write(t)
+            for r, b in enumerate(t.split('<li class="serial__item')[1:], 1):
+                g = lambda p: (re.search(p, b, re.S) or [None, None])[1]
+                vt = g(r'serial__views[^>]*>([^<]*)<')
+                c.execute('insert into ranking values(?,?,?,?,?,?,?,?,?,?)', (ts, tab, r, g(r'data-comic-idx="(\d+)'), g(r'data-comic-id="([^"]+)'), (g(r'serial__title-text">([^<]+)') or '').strip(),
+                          views_num(vt), vt, int(g(r'data-paid-count="(\d+)') or 0), int(g(r'data-complete="(\d+)') or 0))); n += 1
+        if n < 100: raise ValueError(f'ranking items {n}')
+        return n
+
     def appstore():
         n = 0
         for cc in ('kr', 'jp', 'tw', 'us'):
@@ -71,7 +91,7 @@ def main():
                 c.execute('insert into appstore values(?,?,?,?,?,?,?)', (ts, cc, x.get('trackId'), x.get('trackName'), x.get('userRatingCount'), x.get('averageUserRating'), x.get('version'))); n += 1
         return n
 
-    run('price', price); run('topco', topco); run('topco_thumbs', thumbs); run('appstore', appstore)
+    run('price', price); run('topco', topco); run('topco_thumbs', thumbs); run('ranking', ranking); run('appstore', appstore)
     c.commit(); print(ts, [r for r in c.execute('select source,ok,note from runs where ts=?', (ts,))])
 
 

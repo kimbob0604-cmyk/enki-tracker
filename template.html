@@ -91,7 +91,7 @@ function chart(id,cfg){if(charts[id])charts[id].destroy();const el=document.getE
   const sc=cfg.options.scales||{};Object.values(sc).forEach(a=>{a.ticks=Object.assign({color:css('--muted')},a.ticks||{});a.grid=Object.assign({color:css('--grid')},a.grid||{})});
   charts[id]=new Chart(el,cfg)}
 
-const PAGES=[['sum','요약'],['chat','탑툰챗'],['chars','캐릭터'],['link','매출 연결'],['fin','실적'],['rep','리포트·추정'],['apps','앱'],['price','주가'],['def','정의']];
+const PAGES=[['sum','요약'],['chat','탑툰챗'],['chars','캐릭터'],['web','탑툰 웹툰'],['link','매출 연결'],['fin','실적'],['rep','리포트·추정'],['apps','앱'],['price','주가'],['def','정의']];
 const pages={};
 function nav(){const t=$('#tabs');t.innerHTML=PAGES.map(([k,l])=>`<button class="tab" data-p="${k}">${l}</button>`).join('');
   t.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{location.hash=b.dataset.p});
@@ -189,7 +189,7 @@ function linkModel(S){const kr=avgIn('KR',Q4)/avgM('KR','2026-09'),jp=avgIn('JP'
 RENDER.sum=()=>{const M=linkModel(linkLoad()),hy4=HY.est['4Q26E'],e26=HY.est['2026E'],e27=HY.est['2027E'];
  const kr9=avgM('KR','2026-09'),krq=avgIn('KR',Q4),jp9=avgM('JP','2026-09'),jpq=avgIn('JP',Q4),a7=last7('ALL'),a9=avgM('ALL','2026-09');
  const tt=(D.apps||[]).find(a=>a.tid==6812217914&&a.cc=='kr');const ttl=tt?tt.pts[tt.pts.length-1]:null;
- $('#p-sum').innerHTML=`<div class="page-head"><h1>엔키AX (134580) 대체데이터</h1><p>탑툰챗 공개 트래커·앱스토어·주가를 매일 08:50에 받아 매출군별로 잇고, 최근 리포트(한양 12/02·DS 11/09·밸류파인더 8/20) 숫자와 맞춰 봅니다. 카드를 누르면 해당 탭으로 이동</p></div>
+ $('#p-sum').innerHTML=`<div class="page-head"><h1>엔키AX (134580) 대체데이터</h1><p>탑툰 랭킹·탑툰챗 공개 트래커·앱스토어·주가를 매일 09:05에 받아 매출군별로 잇고, 최근 리포트(한양 12/02·DS 11/09·밸류파인더 8/20) 숫자와 맞춰 봅니다. 카드를 누르면 해당 탭으로 이동</p></div>
  <div class="kpis">
   <button class="kpi" data-go="price"><div class="l">주가 (${pxDate(PX.d[pxN-1])})</div><div class="v">${nf(PXL)}원</div><div class="s ${cls(PXCHG)}">${pct(PXCHG)} · 시총 ${nf(CAP)}억</div></button>
   <button class="kpi" data-go="rep"><div class="l">POR (시총 ÷ 영업이익)</div><div class="v">${nf(CAP/LTM_OP,1)}배</div><div class="s">최근 4분기 ${nf(LTM_OP,1)}억 · 한양 26E ${nf(CAP/e26.op,1)}배 · 27E ${nf(CAP/e27.op,1)}배</div></button>
@@ -206,7 +206,7 @@ RENDER.sum=()=>{const M=linkModel(linkLoad()),hy4=HY.est['4Q26E'],e26=HY.est['20
  <div class="card"><h2>리포트 한 줄씩</h2><div id="sum-rep"></div></div>`;
  table($('#sum-map'),[{k:'line',l:'매출군'},{k:'q',l:'3Q26(억)',n:1},{k:'src',l:'트래킹 지표'},{k:'freq',l:'데이터'},{k:'tab',l:'탭'}],[
   {line:'AI 챗 국내 (탑툰챗 KR)',q:'약 '+nf(F.chat[6],1),src:'캐릭터별 누적 세션·조회·전환율 → 하루 세션',freq:'일일 수치',tab:'탑툰챗 · 매출 연결'},
-  {line:'웹툰 국내 (탑툰 KR)',q:nf(F.dom[6]-F.chat[6],1),src:'공개 수치 없음(성인 인증) → 분기 공시',freq:'분기',tab:'실적'},
+  {line:'웹툰 국내 (탑툰 KR)',q:nf(F.dom[6]-F.chat[6],1),src:'탑툰 랭킹 Top100(주간·월간·연간) 누적 조회·순위',freq:'일일 수치(만 단위)',tab:'탑툰 웹툰'},
   {line:'일본 법인 (탑툰 JP + 챗 JP)',q:nf(F.jp[6],1),src:'탑툰챗 JP 하루 세션 + 앱스토어 JP 평점 수',freq:'일일 수치',tab:'탑툰챗 · 앱'},
   {line:'대만·북미 (탑툰 TW·Global, DAYcomics)',q:nf(F.rev[6]-F.dom[6]-F.jp[6],1),src:'탑툰챗 TW·GLOBAL 세션 + 앱스토어 TW·US',freq:'일일 수치',tab:'탑툰챗 · 앱'},
   {line:'단독 AI 챗 앱 (탑톡)',q:'—',src:'앱스토어 KR 평점 수 (11/03 출시)',freq:'일일',tab:'앱'},
@@ -247,6 +247,17 @@ RENDER.chars=()=>{const h=$('#p-chars');
     <div class="m"><span>누적 세션</span><b>${nf(c.cumS)}</b><span>24h 세션</span><b>${nf(c.dS,1)}</b><span>7일 세션</span><b>${c.w7==null?'수집 중':nf(c.w7)}</b><span>일평균</span><b>${nf(c.avg,1)}</b><span>누적 조회</span><b>${nf(c.cumV)}</b><span>전환율</span><b>${nf(c.conv,1)}%</b></div></div></a>`,
    cols:[{k:'name',l:'캐릭터'},{k:'cohort',l:'코호트'},{k:'dsl',l:'경과일',n:1,f:v=>nf(v)},{k:'cumS',l:'누적 세션',n:1,f:v=>nf(v)},{k:'dS',l:'24h 세션',n:1,f:v=>nf(v,1)},{k:'w7',l:'7일 세션',n:1,f:v=>nf(v)},{k:'avg',l:'일평균',n:1,f:v=>nf(v,1)},{k:'cumV',l:'누적 조회',n:1,f:v=>nf(v)},{k:'conv',l:'전환율',n:1,f:v=>nf(v,1)+'%'},{k:'convCum',l:'누적 전환율',n:1,f:v=>nf(v,1)+'%'}]})};
  h.querySelectorAll('#treg button').forEach(b=>b.onclick=()=>{reg=b.dataset.r;draw()});$('#tex').onchange=draw;draw()};
+
+/* ---------- 탑툰 웹툰 랭킹 ---------- */
+const TABN={weekly:'주간',monthly:'월간',yearly:'연간'};
+RENDER.web=()=>{const h=$('#p-web');const W=D.rank;
+ h.innerHTML=`<div class="page-head"><h1>탑툰 웹툰 · 랭킹 Top100</h1><p>toptoon.com 랭킹(로그인 없이 공개) 주간·월간·연간 Top100과 작품별 누적 조회수. 조회수는 만 단위 반올림 공개값이라 하루 증분은 10만 이상 작품에서 1만 단위로 끊겨 보임 · 증분은 20시간 이상 떨어진 두 스냅샷의 공통 작품만, 24h 환산</p></div>
+ <div class="kpis">${Object.keys(TABN).map(k=>{const R2=W[k],L=R2.series.length?R2.series[R2.series.length-1][1]:null,dv=R2.dv_daily.length?R2.dv_daily[R2.dv_daily.length-1][1]:null;return`<div class="kpi"><div class="l">${TABN[k]} Top100 누적 조회 합</div><div class="v">${nf(L/1e4)}만</div><div class="s">하루 증분 ${dv==null?'수집 2일차부터':nf(dv/1e4,1)+'만'} · 스냅샷 ${R2.nsnap||0}회</div></div>`}).join('')}</div>
+ <div id="wf"></div>
+ <div class="bar"><span class="lbl">랭킹</span><div class="seg" id="wtab"></div><span class="muted" id="wcnt" style="margin-left:auto"></span></div><div class="card"><div id="wt"></div></div>`;
+ flowCard($('#wf'),{title:'탑툰 Top100 하루 조회 증분',unit:'회',cap:'주간 Top100 공통 작품 기준 (만 단위 반올림 값의 차이)',series:[{label:'주간 Top100',daily:W.weekly.dv_daily}]});
+ segN('#wtab',Object.entries(TABN),'weekly',k=>{const R2=W[k];$('#wcnt').textContent=`${R2.items.length}개 · ${String(R2.last||'').replace('T',' ').slice(0,16)}`;
+  table($('#wt'),[{k:'rank',l:'순위',n:1},{k:'drank',l:'순위 변동',n:1,f:(v,x)=>x.new?'<span class="up">NEW</span>':v==null?'—':v>0?`<span class="up">▲${v}</span>`:v<0?`<span class="down">▼${-v}</span>`:'–'},{k:'title',l:'작품',f:(v,x)=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(v)}</a>`},{k:'views',l:'누적 조회',n:1,f:v=>nf(v)},{k:'dv',l:'하루 증분',n:1,f:v=>v==null?'—':nf(v)},{k:'paid',l:'회차',n:1},{k:'done',l:'상태',f:v=>v?'완결':'연재'}],R2.items,{k:'rank',dir:'asc'})})};
 
 /* ---------- 매출 연결 ---------- */
 RENDER.link=()=>{const h=$('#p-link'),K=F.kpi,hy4=HY.est['4Q26E'];
@@ -344,7 +355,7 @@ RENDER.def=()=>{$('#p-def').innerHTML=`<div class="page-head"><h1>정의와 한�
  <li><b>세션</b> = 탑툰챗 캐릭터별 chatCount(새로 시작된 대화 수) 합의 하루 증가. 원 트래커가 조회가 비정상적으로 튄 캐릭터(이상 ID)를 뺀 본지표를 씀. 과금 단위(대화 턴·에셋 해금)와 다름</li>
  <li><b>매출 연결</b>은 3Q26 실적 + 4Q 세션 변화 × 반영 비율로 만든 추정. 탑툰챗 3Q26 매출 24.1억은 한양 '국내 매출의 약 23%'로 계산한 값이라 회사 공시치가 아님</li>
  <li><b>월간 채팅 이용량</b>의 원문 단위는 '천만 턴'이지만 월 10억 매출과 맞추면 '만 턴'일 가능성이 큼(매출 연결 탭)</li>
- <li><b>국내 웹툰(탑툰 KR)</b>은 성인 인증 뒤에만 보여 공개 일일 지표가 없음 → 분기 공시로만 확인</li>
+ <li><b>탑툰 랭킹</b>: toptoon.com 랭킹 주간·월간·연간 Top100(로그인 없이 공개)의 작품별 누적 조회수. 만 단위 반올림이라 하루 증분이 거칠고, Top100 밖 작품·회차별 결제는 안 보임. 조회 ≠ 결제(유료 회차 매출)</li>
  <li><b>앱</b>: 탑툰 계열은 구글플레이에 없어 iOS 평점 수만. 다운로드 수가 아님</li>
  <li><b>리포트 요지</b>는 원문을 줄여 다시 쓴 것. 밸류파인더는 아시아경제 기사 인용으로만 확인</li>
  <li><b>수집</b>: 하루 1회, 엔드포인트당 1회, 요청 간 1.5초. 투자 권유 아님</li></ul></div>
@@ -353,7 +364,7 @@ RENDER.def=()=>{$('#p-def').innerHTML=`<div class="page-head"><h1>정의와 한�
 
 /* ---------- 시작 ---------- */
 $('#stamp').textContent=`탑툰챗 ${T.snapshot.replace('T',' ').slice(0,16)} · 생성 ${D.generated}`;
-$('#foot').textContent='공개 웹·앱 지표 기반 추정치이며 투자 권유가 아닙니다. 자료: 탑툰챗 공개 트래커(rsm0kk.github.io/toptoonchat), chat.toptoon.com, App Store, 네이버 증권, DART, 한양증권(2026.12.02), DS투자증권(2026.11.09), 밸류파인더(아시아경제 2026.08.20 인용)';
+$('#foot').textContent='공개 웹·앱 지표 기반 추정치이며 투자 권유가 아닙니다. 자료: toptoon.com 랭킹, 탑툰챗 공개 트래커(rsm0kk.github.io/toptoonchat), chat.toptoon.com, App Store, 네이버 증권, DART, 한양증권(2026.12.02), DS투자증권(2026.11.09), 밸류파인더(아시아경제 2026.08.20 인용)';
 try{const t=localStorage.getItem('enki_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 $('#theme').onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;
  document.documentElement.dataset.theme=dark?'light':'dark';try{localStorage.setItem('enki_theme',document.documentElement.dataset.theme)}catch(e){}
